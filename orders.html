@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مواشينا - الطلبات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .page-wrap { flex:1; overflow-y:auto; padding-bottom:calc(var(--nav-h) + 16px); scrollbar-width:none; }
+    .page-wrap::-webkit-scrollbar { display:none; }
+    .page-head { padding:18px 16px 12px; background:#fff; border-bottom:1px solid var(--border); }
+    .page-head h1 { font-size:22px; font-weight:700; }
+    .page-inner { max-width:1200px; margin:0 auto; padding:16px; }
+
+    .cart-banner {
+      background:var(--green-light); border:1.5px solid var(--green);
+      border-radius:14px; padding:14px 16px; margin-bottom:20px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .cart-banner p { font-size:13px; color:var(--green-dark); font-weight:600; }
+    .cart-banner button {
+      background:var(--green); color:#fff; border:none; border-radius:10px;
+      padding:10px 18px; font-family:inherit; font-size:13px; font-weight:700;
+      cursor:pointer; white-space:nowrap; flex-shrink:0;
+    }
+
+    .tabs { display:flex; gap:8px; margin-bottom:16px; overflow-x:auto; scrollbar-width:none; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab {
+      padding:8px 16px; border-radius:20px; border:1.5px solid var(--border);
+      background:#fff; font-family:inherit; font-size:13px; font-weight:600;
+      color:var(--text-sub); cursor:pointer; white-space:nowrap; transition:all .15s;
+    }
+    .tab.active { background:var(--green); color:#fff; border-color:var(--green); }
+
+    .order-card {
+      background:#fff; border:1px solid var(--border); border-radius:14px;
+      padding:16px; margin-bottom:12px; box-shadow:var(--shadow-card);
+    }
+    .order-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+    .order-id { font-size:13px; font-weight:700; color:var(--green-dark); }
+    .order-date { font-size:11px; color:var(--text-muted); margin-top:2px; }
+    .order-status {
+      font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;
+    }
+    .st-new    { background:#e8f0ff; color:#2563eb; }
+    .st-ship   { background:#fff3e0; color:#e65100; }
+    .st-done   { background:var(--green-light); color:var(--green-dark); }
+    .st-cancel { background:#fde8e8; color:var(--red); }
+
+    .order-items { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+    .order-item { display:flex; align-items:center; gap:10px; }
+    .order-item img { width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid var(--border); background:#f8faf7; }
+    .order-item-name { font-size:13px; font-weight:600; flex:1; }
+    .order-item-price { font-size:12px; color:var(--text-sub); }
+    .order-footer { display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border); }
+    .order-loc { font-size:11px; color:var(--text-sub); display:flex; align-items:center; gap:4px; }
+    .order-total { font-size:15px; font-weight:700; color:var(--green-dark); }
+
+    .empty { text-align:center; padding:48px 24px; }
+    .empty-icon { font-size:52px; margin-bottom:12px; }
+    .empty h3 { font-size:17px; font-weight:700; margin-bottom:8px; }
+    .empty p { font-size:13px; color:var(--text-sub); margin-bottom:20px; }
+    .empty a {
+      display:inline-block; background:var(--green); color:#fff;
+      padding:12px 28px; border-radius:12px; text-decoration:none;
+      font-size:14px; font-weight:700;
+    }
+
+    @media (min-width:1024px) {
+      .page-head { display:none; }
+      .page-wrap { padding-bottom:32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="desktop-header">
+    <a class="dh-logo" href="home.html"><img src="logo.png" alt="مواشينا"><span>مواشينا</span></a>
+    <nav class="dh-nav">
+      <a href="home.html">الرئيسية</a>
+      <a href="categories.html">الأقسام</a>
+      <a href="orders.html" class="active">الطلبات</a>
+      <a href="account.html">حسابي</a>
+    </nav>
+    <div class="dh-search">
+      <svg width="16" height="16" fill="none" stroke="#9aa396" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" placeholder="ابحث عن المنتجات...">
+    </div>
+    <div class="dh-actions">
+      <a class="dh-cart" href="cart.html" id="dh-cart">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="dh-cart-count" id="dh-cart-count" style="display:none">0</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="app">
+    <div class="page-head"><h1>الطلبات</h1></div>
+    <div class="page-wrap">
+      <div class="page-inner">
+        <div id="cart-banner"></div>
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-filter="all">الكل</button>
+          <button class="tab" data-filter="جديد">جديد</button>
+          <button class="tab" data-filter="قيد التوصيل">قيد التوصيل</button>
+          <button class="tab" data-filter="تم التوصيل">تم التوصيل</button>
+        </div>
+        <div id="orders-list"></div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a class="nav-item" href="home.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+      </a>
+      <a class="nav-item" href="categories.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>الأقسام</span>
+      </a>
+      <a class="nav-cart" href="cart.html">
+        <div class="nav-cart-circle">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <div class="cart-badge" id="mob-cart-badge"></div>
+        </div>
+        <span>السلة</span>
+      </a>
+      <a class="nav-item active" href="orders.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>الطلبات</span>
+      </a>
+      <a class="nav-item" href="account.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>الحساب</span>
+      </a>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let activeFilter = 'all';
+
+    function renderCartBanner() {
+      const cart = getCart();
+      const el = document.getElementById('cart-banner');
+      if (!cart.length) { el.innerHTML = ''; return; }
+      const total = cart.reduce((s, i) => s + Number(i.price) * (i.qty || 1), 0);
+      el.innerHTML = `<div class="cart-banner">
+        <p>🛒 ${cart.length} منتج في السلة — ${formatPrice(total)}</p>
+        <button onclick="checkout()">إتمام الطلب</button>
+      </div>`;
+    }
+
+    function checkout() {
+      const order = placeOrder();
+      if (!order) return;
+      showToast(`✅ تم تأكيد الطلب ${order.id}`);
+      renderCartBanner();
+      renderOrders();
+      updateCartUI();
+    }
+
+    function renderOrders() {
+      let orders = getOrders();
+      if (activeFilter !== 'all') orders = orders.filter(o => o.status === activeFilter);
+      const el = document.getElementById('orders-list');
+      if (!orders.length) {
+        el.innerHTML = `<div class="empty">
+          <div class="empty-icon">📦</div>
+          <h3>لا توجد طلبات</h3>
+          <p>لم تقم بأي طلب بعد. تصفّح المنتجات واطلب الآن!</p>
+          <a href="categories.html">تصفّح المنتجات</a>
+        </div>`;
+        return;
+      }
+      el.innerHTML = orders.map(o => {
+        const st = ORDER_STATUS[o.status] || ORDER_STATUS['جديد'];
+        const itemsHtml = o.items.slice(0, 3).map(i =>
+          `<div class="order-item">
+            <img src="${i.img || 'logo.png'}" alt="">
+            <span class="order-item-name">${i.name}${i.qty > 1 ? ` ×${i.qty}` : ''}</span>
+            <span class="order-item-price">${formatPrice(i.price * (i.qty || 1))}</span>
+          </div>`
+        ).join('');
+        const more = o.items.length > 3 ? `<div style="font-size:11px;color:var(--text-muted)">+${o.items.length - 3} منتج آخر</div>` : '';
+        return `<div class="order-card">
+          <div class="order-top">
+            <div>
+              <div class="order-id">${o.id}</div>
+              <div class="order-date">${o.date}</div>
+            </div>
+            <span class="order-status ${st.cls}">${st.label}</span>
+          </div>
+          <div class="order-items">${itemsHtml}${more}</div>
+          <div class="order-footer">
+            <span class="order-loc">📍 ${o.location}</span>
+            <span class="order-total">${formatPrice(o.total)}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('tabs').addEventListener('click', e => {
+      const tab = e.target.closest('.tab');
+      if (!tab) return;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeFilter = tab.dataset.filter;
+      renderOrders();
+    });
+
+    renderCartBanner();
+    renderOrders();
+    updateCartUI();
+  </script>
+</body>
+</html>

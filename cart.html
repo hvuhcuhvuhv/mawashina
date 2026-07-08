@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مواشينا - السلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .page-wrap { flex:1; overflow-y:auto; padding-bottom:calc(var(--nav-h) + 80px); scrollbar-width:none; }
+    .page-wrap::-webkit-scrollbar { display:none; }
+    .page-head { padding:18px 16px 12px; background:#fff; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+    .page-head h1 { font-size:22px; font-weight:700; flex:1; }
+    .page-inner { padding:16px; }
+
+    .cart-item {
+      display:flex; align-items:center; gap:12px; background:#fff;
+      border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px;
+    }
+    .cart-item img { width:60px; height:60px; border-radius:10px; object-fit:cover; border:1px solid var(--border); }
+    .cart-item-info { flex:1; }
+    .cart-item-name { font-size:13px; font-weight:600; margin-bottom:4px; }
+    .cart-item-price { font-size:14px; font-weight:700; color:var(--green-dark); }
+    .cart-remove {
+      width:32px; height:32px; border:none; background:#fde8e8; color:var(--red);
+      border-radius:8px; cursor:pointer; font-size:16px; flex-shrink:0;
+    }
+
+    .checkout-bar {
+      position:fixed; bottom:var(--nav-h); left:50%; transform:translateX(-50%);
+      width:100%; max-width:430px; background:#fff; border-top:1px solid var(--border);
+      padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      box-shadow:0 -4px 16px rgba(0,0,0,.06); z-index:90;
+    }
+    .checkout-total strong { display:block; font-size:16px; font-weight:700; color:var(--green-dark); }
+    .checkout-total span { font-size:12px; color:var(--text-sub); }
+    .checkout-btn {
+      background:var(--green); color:#fff; border:none; border-radius:12px;
+      padding:13px 24px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;
+    }
+
+    .pay-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:200;
+      display:none; align-items:flex-end; justify-content:center;
+    }
+    .pay-overlay.show { display:flex; }
+    .pay-sheet {
+      background:#fff; width:100%; max-width:430px; border-radius:20px 20px 0 0;
+      padding:20px; transform:translateY(100%); transition:transform .3s;
+    }
+    .pay-overlay.show .pay-sheet { transform:translateY(0); }
+    .pay-title { font-size:18px; font-weight:700; margin-bottom:16px; }
+    .pay-option {
+      display:flex; align-items:center; gap:12px; padding:14px;
+      border:1.5px solid var(--border); border-radius:12px; margin-bottom:10px; cursor:pointer;
+    }
+    .pay-option.selected { border-color:var(--green); background:var(--green-light); }
+    .pay-option input { accent-color:var(--green); }
+    .pay-confirm {
+      width:100%; padding:14px; background:var(--green); color:#fff; border:none;
+      border-radius:12px; font-family:inherit; font-size:15px; font-weight:700; margin-top:8px; cursor:pointer;
+    }
+
+    .empty { text-align:center; padding:60px 24px; }
+    .empty-icon { font-size:52px; margin-bottom:12px; }
+    .empty h3 { font-size:17px; font-weight:700; margin-bottom:8px; }
+    .empty p { font-size:13px; color:var(--text-sub); margin-bottom:20px; }
+    .empty a { display:inline-block; background:var(--green); color:#fff; padding:12px 28px; border-radius:12px; text-decoration:none; font-weight:700; }
+
+    @media (min-width:1024px) {
+      .page-head { display:none; }
+      .checkout-bar { bottom:0; max-width:100%; }
+      .page-wrap { padding-bottom:80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="desktop-header">
+    <a class="dh-logo" href="home.html"><img src="logo.png" alt="مواشينا"><span>مواشينا</span></a>
+    <nav class="dh-nav">
+      <a href="home.html">الرئيسية</a>
+      <a href="categories.html">الأقسام</a>
+      <a href="orders.html">الطلبات</a>
+      <a href="account.html">حسابي</a>
+    </nav>
+    <div class="dh-actions">
+      <a class="dh-cart" href="cart.html" id="dh-cart" style="background:var(--green-dark)">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="dh-cart-count" id="dh-cart-count" style="display:none">0</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="app">
+    <div class="page-head"><h1>السلة</h1></div>
+    <div class="page-wrap"><div class="page-inner" id="cart-list"></div></div>
+    <div class="checkout-bar" id="checkout-bar" style="display:none">
+      <div class="checkout-total">
+        <strong id="cart-total">0.00 AED</strong>
+        <span id="cart-count-label">0 منتج</span>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">إتمام الطلب</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <a class="nav-item" href="home.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+      </a>
+      <a class="nav-item" href="categories.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>الأقسام</span>
+      </a>
+      <a class="nav-cart active" href="cart.html" style="color:var(--green)">
+        <div class="nav-cart-circle">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <div class="cart-badge" id="mob-cart-badge"></div>
+        </div>
+        <span>السلة</span>
+      </a>
+      <a class="nav-item" href="orders.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>الطلبات</span>
+      </a>
+      <a class="nav-item" href="account.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>الحساب</span>
+      </a>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <div class="pay-overlay" id="pay-overlay" onclick="closePayModal(event)">
+    <div class="pay-sheet" onclick="event.stopPropagation()">
+      <div class="pay-title">اختر طريقة الدفع</div>
+      <div id="pay-methods"></div>
+      <button class="pay-confirm" onclick="confirmCheckout()">تأكيد الدفع</button>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function renderCart() {
+      const cart = getCart();
+      const el = document.getElementById('cart-list');
+      const bar = document.getElementById('checkout-bar');
+
+      if (!cart.length) {
+        el.innerHTML = `<div class="empty">
+          <div class="empty-icon">🛒</div>
+          <h3>السلة فارغة</h3>
+          <p>أضف منتجات من الأقسام لتبدأ التسوق</p>
+          <a href="categories.html">تصفّح المنتجات</a>
+        </div>`;
+        bar.style.display = 'none';
+        return;
+      }
+
+      const total = cart.reduce((s, i) => s + Number(i.price) * (i.qty || 1), 0);
+      el.innerHTML = cart.map((item, idx) =>
+        `<div class="cart-item">
+          <img src="${item.img || 'logo.png'}" alt="">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${formatPrice(item.price * (item.qty || 1))}</div>
+          </div>
+          <button class="cart-remove" onclick="removeItem(${idx})">✕</button>
+        </div>`
+      ).join('');
+
+      document.getElementById('cart-total').textContent = formatPrice(total);
+      document.getElementById('cart-count-label').textContent = `${cart.length} منتج`;
+      bar.style.display = 'flex';
+    }
+
+    function removeItem(idx) {
+      const cart = getCart();
+      cart.splice(idx, 1);
+      localStorage.setItem('mawashina_cart', JSON.stringify(cart));
+      renderCart();
+      updateCartUI();
+    }
+
+    let selectedPayment = 'card';
+
+    function openPayModal() {
+      const user = getUser();
+      if (!user) {
+        showToast('سجّل دخولك أولاً لتتمكن من الدفع');
+        setTimeout(() => location.href = 'index.html', 1200);
+        return;
+      }
+      selectedPayment = 'card';
+      document.getElementById('pay-methods').innerHTML = getPaymentMethods().map(m =>
+        `<label class="pay-option ${m.id==='card'?'selected':''}" onclick="selectPay('${m.id}',this)">
+          <input type="radio" name="pay" ${m.id==='card'?'checked':''}>
+          <span>${m.icon}</span>
+          <span style="font-weight:600">${m.name}</span>
+        </label>`
+      ).join('');
+      document.getElementById('pay-overlay').classList.add('show');
+    }
+
+    function selectPay(id, el) {
+      selectedPayment = id;
+      document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function closePayModal(e) {
+      if (e && e.target !== document.getElementById('pay-overlay')) return;
+      document.getElementById('pay-overlay').classList.remove('show');
+    }
+
+    function checkout() { openPayModal(); }
+
+    function confirmCheckout() {
+      const cart = getCart();
+      const total = cart.reduce((s, i) => s + Number(i.price) * (i.qty || 1), 0);
+      const pay = processPayment(selectedPayment, total);
+      const order = placeOrder(selectedPayment, pay.message);
+      if (!order) return;
+      closePayModal();
+      showToast(pay.message || `✅ تم تأكيد الطلب ${order.id}`);
+      setTimeout(() => location.href = 'orders.html', 1200);
+    }
+
+    renderCart();
+    updateCartUI();
+  </script>
+</body>
+</html>

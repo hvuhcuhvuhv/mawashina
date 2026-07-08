@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مواشينا - حسابي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .page-wrap { flex:1; overflow-y:auto; padding-bottom:calc(var(--nav-h) + 16px); scrollbar-width:none; }
+    .page-wrap::-webkit-scrollbar { display:none; }
+    .page-head { padding:18px 16px 12px; background:#fff; border-bottom:1px solid var(--border); }
+    .page-head h1 { font-size:22px; font-weight:700; }
+    .page-inner { max-width:600px; margin:0 auto; padding:16px; }
+
+    .profile-card {
+      background:linear-gradient(135deg,#e8f0e4,#f4f7f2);
+      border:1px solid var(--border); border-radius:18px;
+      padding:24px 20px; text-align:center; margin-bottom:20px;
+    }
+    .profile-avatar {
+      width:72px; height:72px; border-radius:50%; background:#fff;
+      border:2px solid var(--green); margin:0 auto 12px;
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+      box-shadow:0 4px 16px rgba(147,176,85,.20);
+    }
+    .profile-avatar img { width:64px; height:64px; object-fit:contain; border-radius:50%; }
+    .profile-name { font-size:18px; font-weight:700; margin-bottom:4px; }
+    .profile-phone { font-size:13px; color:var(--text-sub); direction:ltr; }
+    .verify-badges { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+    .v-badge { font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px; }
+    .v-badge.ok { background:var(--green-light); color:var(--green-dark); }
+    .v-badge.pending { background:#fff3e0; color:#e65100; }
+
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+    .stat-box {
+      background:#fff; border:1px solid var(--border); border-radius:14px;
+      padding:16px; text-align:center;
+    }
+    .stat-num { font-size:22px; font-weight:700; color:var(--green-dark); }
+    .stat-label { font-size:12px; color:var(--text-sub); margin-top:4px; }
+
+    .menu { background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:16px; }
+    .menu-item {
+      display:flex; align-items:center; gap:14px; padding:15px 16px;
+      border-bottom:1px solid var(--border); cursor:pointer; text-decoration:none; color:var(--text);
+      transition:background .15s;
+    }
+    .menu-item:last-child { border-bottom:none; }
+    .menu-item:hover { background:var(--green-light); }
+    .menu-icon { width:36px; height:36px; border-radius:10px; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .menu-text { flex:1; }
+    .menu-text strong { display:block; font-size:14px; font-weight:600; }
+    .menu-text span { font-size:12px; color:var(--text-sub); }
+    .menu-arrow { color:var(--text-muted); font-size:18px; }
+
+    .form-section { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .form-section h3 { font-size:15px; font-weight:700; margin-bottom:14px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:12px; font-weight:600; color:var(--text-sub); margin-bottom:6px; }
+    .field input {
+      width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px;
+      font-family:inherit; font-size:14px; outline:none; background:var(--bg-page);
+      transition:border-color .2s;
+    }
+    .field input:focus { border-color:var(--green); background:#fff; }
+    .save-btn {
+      width:100%; padding:13px; background:var(--green); color:#fff; border:none;
+      border-radius:12px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;
+    }
+    .save-btn:hover { background:var(--green-dark); }
+
+    .logout-btn {
+      width:100%; padding:13px; background:#fff; color:var(--red);
+      border:1.5px solid #fecaca; border-radius:12px;
+      font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
+    }
+
+    .guest-box { text-align:center; padding:40px 20px; }
+    .guest-box h3 { font-size:17px; font-weight:700; margin-bottom:8px; }
+    .guest-box p { font-size:13px; color:var(--text-sub); margin-bottom:20px; }
+    .guest-box a {
+      display:inline-block; background:var(--green); color:#fff;
+      padding:12px 32px; border-radius:12px; text-decoration:none; font-weight:700;
+    }
+
+    @media (min-width:1024px) {
+      .page-head { display:none; }
+      .page-wrap { padding-bottom:32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="desktop-header">
+    <a class="dh-logo" href="home.html"><img src="logo.png" alt="مواشينا"><span>مواشينا</span></a>
+    <nav class="dh-nav">
+      <a href="home.html">الرئيسية</a>
+      <a href="categories.html">الأقسام</a>
+      <a href="orders.html">الطلبات</a>
+      <a href="account.html" class="active">حسابي</a>
+    </nav>
+    <div class="dh-search">
+      <svg width="16" height="16" fill="none" stroke="#9aa396" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" placeholder="ابحث عن المنتجات...">
+    </div>
+    <div class="dh-actions">
+      <a class="dh-cart" href="cart.html" id="dh-cart">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="dh-cart-count" id="dh-cart-count" style="display:none">0</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="app">
+    <div class="page-head"><h1>حسابي</h1></div>
+    <div class="page-wrap">
+      <div class="page-inner" id="account-content"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a class="nav-item" href="home.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+      </a>
+      <a class="nav-item" href="categories.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>الأقسام</span>
+      </a>
+      <a class="nav-cart" href="cart.html">
+        <div class="nav-cart-circle">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <div class="cart-badge" id="mob-cart-badge"></div>
+        </div>
+        <span>السلة</span>
+      </a>
+      <a class="nav-item" href="orders.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>الطلبات</span>
+      </a>
+      <a class="nav-item active" href="account.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>الحساب</span>
+      </a>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script>
+    let profileCoords = { lat: null, lng: null };
+
+    function renderAccount() {
+      const user = getUser();
+      const orders = getOrders();
+      const el = document.getElementById('account-content');
+
+      if (!user) {
+        el.innerHTML = `<div class="guest-box">
+          <div style="font-size:52px;margin-bottom:12px">👤</div>
+          <h3>سجّل دخولك أولاً</h3>
+          <p>أنشئ حسابك أو سجّل دخولك للوصول إلى طلباتك وعناوينك</p>
+          <a href="index.html">تسجيل الدخول</a>
+        </div>`;
+        return;
+      }
+
+      profileCoords = { lat: user.lat || null, lng: user.lng || null };
+      const displayName = user.name || 'مستخدم مواشينا';
+      const phone = user.phone ? `+971 ${user.phone}` : '—';
+      const coordsText = user.lat ? `${user.lat.toFixed(5)}, ${user.lng.toFixed(5)}` : 'لم يُحدَّد بعد';
+
+      el.innerHTML = `
+        <div class="profile-card">
+          <div class="profile-avatar"><img src="logo.png" alt=""></div>
+          <div class="profile-name" id="display-name">${displayName}</div>
+          <div class="profile-phone">${phone}</div>
+          <div class="verify-badges">
+            ${user.phoneVerified ? '<span class="v-badge ok">هاتف مُفعَّل ✓</span>' : '<span class="v-badge pending">هاتف غير مُفعَّل</span>'}
+            ${user.emailVerified ? '<span class="v-badge ok">بريد مُفعَّل ✓</span>' : '<span class="v-badge pending">بريد غير مُفعَّل</span>'}
+            ${user.provider === 'google' ? '<span class="v-badge ok">Google</span>' : ''}
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-num">${orders.length}</div>
+            <div class="stat-label">إجمالي الطلبات</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">${orders.filter(o=>o.status==='تم التوصيل').length}</div>
+            <div class="stat-label">طلبات مكتملة</div>
+          </div>
+        </div>
+
+        <div class="menu">
+          <a class="menu-item" href="orders.html">
+            <div class="menu-icon">📦</div>
+            <div class="menu-text"><strong>طلباتي</strong><span>عرض جميع الطلبات</span></div>
+            <span class="menu-arrow">‹</span>
+          </a>
+          <a class="menu-item" href="categories.html">
+            <div class="menu-icon">🛍️</div>
+            <div class="menu-text"><strong>تصفّح المنتجات</strong><span>الأقسام والعروض</span></div>
+            <span class="menu-arrow">‹</span>
+          </a>
+        </div>
+
+        <div class="form-section">
+          <h3>بياناتي وموقعي</h3>
+          <div class="field">
+            <label>الاسم</label>
+            <input type="text" id="inp-name" value="${user.name || ''}" placeholder="أدخل اسمك">
+          </div>
+          <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="inp-email" value="${user.email || ''}" placeholder="name@email.com" dir="ltr" ${user.emailVerified ? 'readonly style="opacity:.7"' : ''}>
+          </div>
+          <div class="field">
+            <label>رقم الهاتف</label>
+            <input type="tel" id="inp-phone" value="${user.phone || ''}" placeholder="5xxxxxxxx" dir="ltr" ${user.phoneVerified ? 'readonly style="opacity:.7"' : ''}>
+          </div>
+          <div class="field">
+            <label>الإمارة</label>
+            <select id="inp-emirate" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;background:var(--bg-page);outline:none">
+              ${['أبوظبي','دبي','الشارقة','عجمان','أم القيوين','رأس الخيمة','الفجيرة','العين','المنطقة الغربية'].map(l =>
+                `<option value="${l}" ${(user.emirate||'')===l?'selected':''}>${l}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>العنوان التفصيلي</label>
+            <input type="text" id="inp-address" value="${user.address || ''}" placeholder="الحي، الشارع، رقم المبنى">
+          </div>
+          <button type="button" class="save-btn" style="margin-bottom:10px;background:#fff;color:var(--green-dark);border:1.5px solid var(--green)" onclick="detectProfileLocation()">📍 تحديث موقعي GPS</button>
+          <p style="font-size:12px;color:var(--text-sub);margin-bottom:14px" id="inp-coords">${coordsText}</p>
+          <button class="save-btn" onclick="saveProfile()">حفظ التغييرات</button>
+        </div>
+
+        <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+      `;
+    }
+
+    function detectProfileLocation() {
+      if (!navigator.geolocation) return showToast('المتصفح لا يدعم تحديد الموقع');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          profileCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          document.getElementById('inp-coords').textContent =
+            `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+          showToast('تم تحديد موقعك');
+        },
+        () => showToast('تعذّر تحديد الموقع')
+      );
+    }
+
+    function saveProfile() {
+      const user = getUser() || {};
+      user.name = document.getElementById('inp-name').value.trim();
+      if (!user.phoneVerified) user.phone = document.getElementById('inp-phone').value.trim();
+      if (!user.emailVerified) user.email = document.getElementById('inp-email').value.trim().toLowerCase();
+      user.emirate = document.getElementById('inp-emirate').value;
+      user.address = document.getElementById('inp-address').value.trim();
+      if (profileCoords.lat) { user.lat = profileCoords.lat; user.lng = profileCoords.lng; }
+      setSessionUser(user);
+      localStorage.setItem('mawashina_location', user.emirate);
+      document.getElementById('display-name').textContent = user.name || 'مستخدم مواشينا';
+      showToast('✅ تم حفظ البيانات');
+    }
+
+    function logout() {
+      localStorage.removeItem('mawashina_user');
+      showToast('تم تسجيل الخروج');
+      setTimeout(() => location.href = 'index.html', 800);
+    }
+
+    renderAccount();
+    updateCartUI();
+  </script>
+</body>
+</html>

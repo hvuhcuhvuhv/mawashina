@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مواشينا - الرئيسية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ── Page shell ── */
+    .home-wrap { flex:1; overflow-y:auto; padding-bottom:calc(var(--nav-h) + 12px); scrollbar-width:none; }
+    .home-wrap::-webkit-scrollbar { display:none; }
+    .home-inner { max-width:1200px; margin:0 auto; padding:0 16px 24px; }
+
+    /* ── Top bar ── */
+    .top-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px; background:#fff; border-bottom:1px solid var(--border);
+      position:sticky; top:0; z-index:50;
+    }
+    .top-bar-logo { display:flex; align-items:center; gap:8px; text-decoration:none; }
+    .top-bar-logo img { width:36px; height:36px; border-radius:50%; object-fit:contain; }
+    .top-bar-logo span { font-size:17px; font-weight:700; color:var(--green-dark); }
+    .top-location {
+      display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-sub);
+      cursor:pointer; padding:6px 10px; border-radius:20px; background:var(--green-light);
+      transition:background .2s;
+    }
+    .top-location:hover { background:#dce8d6; }
+    .top-location .addr { font-weight:700; color:var(--green-dark); font-size:13px; }
+
+    /* ── Welcome card ── */
+    .welcome-card {
+      background:linear-gradient(135deg,#e8f2d8,#f5f6f8);
+      border:1px solid var(--border); border-radius:18px;
+      padding:20px; margin:16px 0;
+    }
+    .welcome-greeting { font-size:13px; color:var(--text-sub); margin-bottom:4px; }
+    .welcome-title { font-size:20px; font-weight:700; color:var(--text); margin-bottom:16px; }
+    .welcome-search {
+      display:flex; align-items:center; background:#fff;
+      border:1.5px solid var(--border); border-radius:14px;
+      padding:12px 16px; gap:10px; transition:border-color .2s, box-shadow .2s;
+    }
+    .welcome-search:focus-within { border-color:var(--green); box-shadow:0 0 0 3px rgba(147,176,85,.15); }
+    .welcome-search input { flex:1; border:none; background:transparent; font-family:inherit; font-size:14px; outline:none; text-align:right; color:var(--text); }
+    .welcome-search input::placeholder { color:var(--text-muted); }
+    .search-icon { color:var(--text-muted); flex-shrink:0; }
+
+    /* ── Categories ── */
+    .cat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+    .cat-item {
+      display:flex; flex-direction:column; align-items:center; gap:6px;
+      text-decoration:none; padding:10px 4px; border-radius:14px;
+      transition:background .15s, transform .15s;
+    }
+    .cat-item:hover { background:var(--green-light); transform:translateY(-2px); }
+    .cat-item-img {
+      width:64px; height:64px; border-radius:16px; overflow:hidden;
+      background:#fff; border:1.5px solid var(--border);
+      box-shadow:0 2px 8px rgba(147,176,85,.10);
+    }
+    .cat-item-img img { width:100%; height:100%; object-fit:cover; }
+    .cat-item-name { font-size:11px; font-weight:600; color:var(--text); text-align:center; line-height:1.3; }
+
+    /* ── Banner slider ── */
+    .banner-slider { position:relative; margin-bottom:24px; border-radius:18px; overflow:hidden; }
+    .banner-slide {
+      display:none; align-items:center; justify-content:space-between;
+      background:#fff; border:1px solid var(--border);
+      border-radius:18px; padding:16px 20px; gap:12px;
+      box-shadow:var(--shadow-card);
+    }
+    .banner-slide.active { display:flex; }
+    .banner-info { flex:1; }
+    .banner-info h3 { font-size:17px; font-weight:700; color:var(--text); margin-bottom:6px; }
+    .banner-info p { font-size:12px; color:var(--text-sub); line-height:1.6; margin-bottom:12px; }
+    .banner-cta {
+      background:var(--green); color:#fff; border:none; border-radius:10px;
+      padding:8px 18px; font-family:inherit; font-size:13px; font-weight:700;
+      cursor:pointer; transition:background .2s;
+    }
+    .banner-cta:hover { background:var(--green-dark); }
+    .banner-img {
+      width:110px; height:110px; border-radius:14px; overflow:hidden;
+      flex-shrink:0; border:1px solid var(--border);
+    }
+    .banner-img img { width:100%; height:100%; object-fit:cover; }
+    .banner-dots { display:flex; justify-content:center; gap:6px; margin-top:10px; }
+    .banner-dot {
+      width:7px; height:7px; border-radius:50%; background:var(--border);
+      cursor:pointer; transition:all .2s; border:none; padding:0;
+    }
+    .banner-dot.active { background:var(--green); width:22px; border-radius:4px; }
+
+    /* ── Section ── */
+    .home-section { margin-bottom:28px; }
+    .home-section-head {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .home-section-title { font-size:17px; font-weight:700; color:var(--text); }
+    .home-section-link {
+      font-size:13px; color:var(--green-dark); font-weight:600;
+      text-decoration:none; display:flex; align-items:center; gap:4px;
+    }
+    .home-section-link:hover { text-decoration:underline; }
+
+    /* ── Product card ── */
+    .h-card {
+      min-width:150px; max-width:150px; background:#fff;
+      border-radius:var(--radius); overflow:hidden;
+      box-shadow:var(--shadow-card); cursor:pointer; flex-shrink:0;
+      border:1px solid var(--border); transition:transform .2s, box-shadow .2s;
+    }
+    .h-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(147,176,85,.15); }
+    .h-card-img { height:120px; position:relative; overflow:hidden; background:#fff; }
+    .h-card-img::after {
+      content:''; position:absolute; bottom:0; left:-15%; width:130%; height:42%;
+      background:var(--green-wave); border-radius:50% 50% 0 0; z-index:1;
+    }
+    .h-card-real {
+      position:absolute; top:0; left:0; width:100%; height:78%;
+      object-fit:contain; object-position:center bottom; z-index:2;
+    }
+    .h-badge {
+      position:absolute; top:8px; right:8px; z-index:2;
+      background:var(--green-light); color:var(--green-dark);
+      font-size:10px; font-weight:700; padding:3px 8px; border-radius:8px;
+    }
+    .h-badge.disc { background:#fde8e8; color:var(--red); }
+    .h-badge.trend { background:#fff3e0; color:var(--orange); }
+    .h-body { padding:8px 10px 10px; text-align:center; }
+    .h-name { font-size:12px; font-weight:700; color:var(--text); margin-bottom:6px; line-height:1.4; min-height:34px; }
+    .h-price { font-size:14px; font-weight:700; color:var(--text); margin-bottom:8px; }
+    .h-price span { font-size:11px; font-weight:500; color:var(--text-sub); }
+    .h-old { font-size:10px; color:var(--text-muted); text-decoration:line-through; margin-bottom:4px; }
+    .h-add {
+      width:100%; padding:9px; background:var(--green); border:none; border-radius:8px;
+      font-size:13px; color:#fff; cursor:pointer; font-weight:700;
+      transition:background .2s;
+    }
+    .h-add:hover { background:var(--green-dark); }
+
+    .h-scroll { display:flex; gap:10px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; }
+    .h-scroll::-webkit-scrollbar { display:none; }
+
+    /* ── Location modal ── */
+    .loc-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.4); backdrop-filter:blur(3px);
+      z-index:9000; display:flex; align-items:flex-end; justify-content:center;
+      opacity:0; pointer-events:none; transition:opacity .25s;
+    }
+    .loc-overlay.show { opacity:1; pointer-events:all; }
+    .loc-sheet {
+      background:#fff; width:100%; max-width:430px; border-radius:20px 20px 0 0;
+      padding:20px 20px 28px; transform:translateY(100%); transition:transform .3s;
+      max-height:80dvh; overflow-y:auto;
+    }
+    .loc-overlay.show .loc-sheet { transform:translateY(0); }
+    .loc-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 16px; }
+    .loc-title { font-size:18px; font-weight:700; margin-bottom:4px; }
+    .loc-sub { font-size:13px; color:var(--text-sub); margin-bottom:16px; }
+    .loc-list { display:flex; flex-direction:column; gap:8px; }
+    .loc-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px; border-radius:12px; border:1.5px solid var(--border);
+      cursor:pointer; transition:background .15s, border-color .15s;
+    }
+    .loc-item:hover, .loc-item.selected { background:var(--green-light); border-color:var(--green); }
+    .loc-item-name { font-size:15px; font-weight:600; }
+    .loc-item-check { color:var(--green); font-size:18px; display:none; }
+    .loc-item.selected .loc-item-check { display:block; }
+    .loc-close {
+      width:100%; margin-top:14px; padding:13px; background:var(--green); color:#fff;
+      border:none; border-radius:12px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;
+    }
+
+    /* ── Desktop ── */
+    @media (min-width:1024px) {
+      .top-bar { display:none; }
+      .home-wrap { padding-bottom:32px; }
+      .welcome-card { margin-top:24px; }
+      .welcome-title { font-size:24px; }
+      .cat-grid { grid-template-columns:repeat(7,1fr); gap:14px; }
+      .cat-item-img { width:72px; height:72px; }
+      .cat-item-name { font-size:12px; }
+      .h-card { min-width:180px; max-width:180px; }
+      .h-card-img { height:140px; }
+      .banner-img { width:140px; height:140px; }
+      .banner-info h3 { font-size:20px; }
+    }
+    @media (min-width:768px) {
+      .loc-overlay { align-items:center; }
+      .loc-sheet { border-radius:20px; max-width:420px; transform:translateY(20px) scale(.97); }
+      .loc-overlay.show .loc-sheet { transform:translateY(0) scale(1); }
+    }
+    @media (max-width:380px) {
+      .cat-grid { grid-template-columns:repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Header -->
+  <header class="desktop-header">
+    <a class="dh-logo" href="home.html">
+      <img src="logo.png" alt="مواشينا">
+      <span>مواشينا</span>
+    </a>
+    <nav class="dh-nav">
+      <a href="home.html" class="active">الرئيسية</a>
+      <a href="categories.html">الأقسام</a>
+      <a href="orders.html">الطلبات</a>
+      <a href="account.html">حسابي</a>
+    </nav>
+    <div class="dh-search">
+      <svg width="16" height="16" fill="none" stroke="#9aa396" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" placeholder="ابحث عن المنتجات...">
+    </div>
+    <div class="dh-actions">
+      <div class="top-location" id="dh-location" onclick="openLocationModal()" style="background:var(--green-light);margin-left:8px">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span class="addr" id="dh-address">اختر موقعك</span>
+      </div>
+      <a class="dh-cart" href="cart.html" id="dh-cart">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="dh-cart-count" id="dh-cart-count" style="display:none">0</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- Mobile top bar -->
+    <div class="top-bar">
+      <a class="top-bar-logo" href="home.html">
+        <img src="logo.png" alt="مواشينا">
+        <span>مواشينا</span>
+      </a>
+      <div class="top-location" id="hero-location" onclick="openLocationModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>التوصيل إلى</span>
+        <span class="addr" id="hero-address">اختر موقعك</span>
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="home-wrap">
+      <div class="home-inner">
+
+        <!-- Welcome -->
+        <div class="welcome-card">
+          <div class="welcome-greeting" id="greeting">مساء الخير 👋</div>
+          <div class="welcome-title">ماذا نوصّل لك اليوم؟</div>
+          <div class="welcome-search">
+            <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" placeholder="ابحث عن المنتجات، العلامات التجارية...">
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="home-section">
+          <div class="home-section-head">
+            <span class="home-section-title">الأقسام</span>
+            <a class="home-section-link" href="categories.html">عرض الكل ←</a>
+          </div>
+          <div class="cat-grid" id="cat-grid"></div>
+        </div>
+
+        <!-- Banner -->
+        <div class="banner-slider" id="banner-slider">
+          <div class="banner-slide active" data-slide="0">
+            <div class="banner-info">
+              <h3>دجاج راشن طازج</h3>
+              <p>طراوة ونكهة لا تُقاوم<br>يوصل إلى جميع أنحاء الإمارات</p>
+              <button class="banner-cta" onclick="location.href='categories.html?cat=poultry'">اطلب الآن</button>
+            </div>
+            <div class="banner-img"><img src="products/poultry_kartoon_1100.jpg" alt="دجاج راشن"></div>
+          </div>
+          <div class="banner-slide" data-slide="1">
+            <div class="banner-info">
+              <h3>خروف نجدي طازج</h3>
+              <p>أجود أنواع الذبائح<br>مباشرة من المزرعة إليك</p>
+              <button class="banner-cta" onclick="location.href='categories.html?cat=livestock'">اطلب الآن</button>
+            </div>
+            <div class="banner-img"><img src="products/livestock_kharuf_najdi.jpg" alt="خروف نجدي"></div>
+          </div>
+          <div class="banner-slide" data-slide="2">
+            <div class="banner-info">
+              <h3>فواكه وخضار طازجة</h3>
+              <p>منتقاة يومياً بعناية<br>توصيل سريع لباب بيتك</p>
+              <button class="banner-cta" onclick="location.href='categories.html?cat=fruits'">اطلب الآن</button>
+            </div>
+            <div class="banner-img"><img src="products/fruits_salat_fawakah.jpg" alt="فواكه"></div>
+          </div>
+          <div class="banner-dots" id="banner-dots"></div>
+        </div>
+
+        <!-- Sections -->
+        <div class="home-section">
+          <div class="home-section-head">
+            <span class="home-section-title">أفكار للعشاء</span>
+          </div>
+          <div class="h-scroll" id="dinner-scroll"></div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-head">
+            <span class="home-section-title">استكشف</span>
+            <a class="home-section-link" href="categories.html">كل المنتجات ←</a>
+          </div>
+          <div class="h-scroll" id="explore-scroll"></div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-head">
+            <span class="home-section-title">أفضل العروض</span>
+          </div>
+          <div class="h-scroll" id="deals-scroll"></div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-head">
+            <span class="home-section-title">الأكثر طلباً</span>
+          </div>
+          <div class="h-scroll" id="popular-scroll"></div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-head">
+            <span class="home-section-title">منتجات مميزة</span>
+            <a class="home-section-link" href="categories.html">عرض الكل ←</a>
+          </div>
+          <div class="h-scroll" id="featured-scroll"></div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-head">
+            <span class="home-section-title">وصل حديثاً</span>
+          </div>
+          <div class="h-scroll" id="new-scroll"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="bottom-nav">
+      <a class="nav-item active" href="home.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+      </a>
+      <a class="nav-item" href="categories.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>الأقسام</span>
+      </a>
+      <a class="nav-cart" href="cart.html" id="mob-cart">
+        <div class="nav-cart-circle">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <div class="cart-badge" id="mob-cart-badge"></div>
+        </div>
+        <span>السلة</span>
+      </a>
+      <a class="nav-item" href="orders.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>الطلبات</span>
+      </a>
+      <a class="nav-item" href="account.html">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>الحساب</span>
+      </a>
+    </nav>
+    <div class="home-indicator"></div>
+  </div>
+
+  <!-- Location Picker -->
+  <div class="loc-overlay" id="loc-overlay" onclick="closeLocationModal(event)">
+    <div class="loc-sheet" onclick="event.stopPropagation()">
+      <div class="loc-handle"></div>
+      <div class="loc-title">اختر موقع التوصيل</div>
+      <div class="loc-sub">اختر إمارتك لعرض المنتجات المتاحة للتوصيل</div>
+      <div class="loc-list" id="loc-list"></div>
+      <button class="loc-close" onclick="closeLocationModal()">تم</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    let cart = getCart();
+
+    /* ── Greeting by time ── */
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? 'صباح الخير ☀️' : hour < 17 ? 'مساء الخير 👋' : 'مساء الخير 🌙';
+    document.getElementById('greeting').textContent = greet;
+
+    /* ── Location ── */
+    const LOCATIONS = ['أبوظبي','دبي','الشارقة','عجمان','أم القيوين','رأس الخيمة','الفجيرة','العين','المنطقة الغربية'];
+    let selectedLocation = localStorage.getItem('mawashina_location') || '';
+
+    function updateLocationUI() {
+      const label = selectedLocation || 'اختر موقعك';
+      ['hero-address','dh-address'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+      document.querySelectorAll('.loc-item').forEach(item => {
+        item.classList.toggle('selected', item.dataset.loc === selectedLocation);
+      });
+    }
+
+    function renderLocationList() {
+      document.getElementById('loc-list').innerHTML = LOCATIONS.map(loc =>
+        `<div class="loc-item ${loc===selectedLocation?'selected':''}" data-loc="${loc}" onclick="selectLocation('${loc}')">
+          <span class="loc-item-name">${loc}</span><span class="loc-item-check">✓</span>
+        </div>`
+      ).join('');
+    }
+
+    function openLocationModal() {
+      renderLocationList();
+      document.getElementById('loc-overlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLocationModal(e) {
+      if (e && e.target !== document.getElementById('loc-overlay')) return;
+      document.getElementById('loc-overlay').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    function selectLocation(loc) {
+      selectedLocation = loc;
+      localStorage.setItem('mawashina_location', loc);
+      updateLocationUI();
+      showToast(`📍 تم اختيار ${loc}`);
+    }
+    updateLocationUI();
+
+    /* ── Banner slider ── */
+    const slides = document.querySelectorAll('.banner-slide');
+    let currentSlide = 0;
+    document.getElementById('banner-dots').innerHTML = Array.from(slides).map((_,i) =>
+      `<button class="banner-dot ${i===0?'active':''}" onclick="goSlide(${i})"></button>`
+    ).join('');
+    function goSlide(n) {
+      currentSlide = n;
+      slides.forEach((s,i) => s.classList.toggle('active', i===n));
+      document.querySelectorAll('.banner-dot').forEach((d,i) => d.classList.toggle('active', i===n));
+    }
+    setInterval(() => goSlide((currentSlide + 1) % slides.length), 5000);
+
+    /* ── Cart ── */
+    function saveCart() { localStorage.setItem('mawashina_cart', JSON.stringify(cart)); }
+    function addToCart(name, price, img) {
+      cart.push({ name, price, img: img || '' }); saveCart(); updateCartUI();
+      showToast(`✅ أُضيف "${name}" للسلة`);
+    }
+
+    /* ── Product card ── */
+    function hCard(p, badgeCls, badgeLabel) {
+      const img = getProductImg(p);
+      const safe = p.name.replace(/'/g,"\\'");
+      return `<div class="h-card" onclick="addToCart('${safe}',${p.price},'${img||''}')">
+        <div class="h-card-img">
+          ${badgeLabel ? `<div class="h-badge ${badgeCls}">${badgeLabel}</div>` : ''}
+          <img class="h-card-real" src="${img||'logo.png'}" alt="${safe}">
+        </div>
+        <div class="h-body">
+          <div class="h-name">${p.name}</div>
+          ${p.oldPrice ? `<div class="h-old">${Number(p.oldPrice).toFixed(2)} AED</div>` : ''}
+          <div class="h-price"><span>AED</span> ${Number(p.price).toFixed(2)}</div>
+          <button class="h-add" onclick="event.stopPropagation();addToCart('${safe}',${p.price},'${img||''}')">+ إضافة</button>
+        </div>
+      </div>`;
+    }
+    function renderScroll(id, items, cls, label) {
+      document.getElementById(id).innerHTML = items.map(p => hCard(p, cls, label || p.badge || '')).join('');
+    }
+
+    /* ── Categories ── */
+    const cats = getCategories();
+    const offers = getOffersSection();
+    let catHtml = cats.map(c =>
+      `<a class="cat-item" href="categories.html?cat=${c.id}">
+        <div class="cat-item-img"><img src="${getCategoryImg(c)}" alt="${c.name}"></div>
+        <span class="cat-item-name">${c.name}</span>
+      </a>`
+    ).join('');
+    if (offers.enabled !== false) {
+      catHtml += `<a class="cat-item" href="${offers.link || 'categories.html'}">
+        <div class="cat-item-img" style="display:flex;align-items:center;justify-content:center;background:var(--green-light)">
+          <svg width="28" height="28" fill="none" stroke="var(--green-dark)" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/></svg>
+        </div>
+        <span class="cat-item-name">${offers.name}</span>
+      </a>`;
+    }
+    document.getElementById('cat-grid').innerHTML = catHtml;
+
+    /* ── Render sections ── */
+    renderScroll('dinner-scroll',   DINNER_IDEAS,  '', '');
+    renderScroll('explore-scroll',  [...PRODUCTS.butcher.slice(0,3), ...PRODUCTS.livestock.slice(0,3)], 'trend', 'رائج');
+    renderScroll('deals-scroll',    BEST_DEALS,    'disc', 'تخفيض');
+    renderScroll('popular-scroll',  MOST_ORDERED,  'trend', 'رائج');
+    renderScroll('featured-scroll', FEATURED,      '', 'سريع');
+    renderScroll('new-scroll',      NEW_ARRIVALS,  '', 'مختار لك');
+
+    updateCartUI();
+  </script>
+</body>
+</html>

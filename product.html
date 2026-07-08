@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>مواشينا – تفاصيل المنتج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* ── Hero – خلفية بيضاء مع زخرفة عشب ── */
+.hero {
+  position: relative;
+  height: 240px;
+  background: #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.hero-grass-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 70px;
+  background: linear-gradient(180deg, #c5dbb0 0%, #e8f2d8 60%, #fff 100%);
+  z-index: 1;
+}
+.hero-grass-top::before {
+  content: '';
+  position: absolute;
+  bottom: -8px; left: 0; right: 0;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40'%3E%3Cpath d='M0 40 Q150 0 300 40 T600 40 T900 40 T1200 40 V40 H0Z' fill='%23c5dbb0'/%3E%3C/svg%3E") center/cover no-repeat;
+}
+.hero-product-img {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  height: 85%; width: auto;
+  max-width: 90%;
+  object-fit: contain;
+  object-position: center bottom;
+  z-index: 3;
+}
+.hero-emoji { display: none; }
+
+/* Back btn */
+.back-hero {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text); text-decoration: none;
+  z-index: 10; transition: background .2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.back-hero:hover { background: var(--bg-gray); }
+.back-hero svg { width: 18px; height: 18px; }
+
+/* ── Scrollable body ── */
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 110px;
+  scrollbar-width: none;
+}
+.scroll-body::-webkit-scrollbar { display: none; }
+
+/* ── Product Info ── */
+.prod-info {
+  background: var(--bg-white);
+  padding: 20px 18px 16px;
+  border-bottom: 8px solid var(--bg-gray);
+}
+.prod-cat-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600;
+  color: var(--green-dark);
+  background: var(--green-light);
+  padding: 4px 10px; border-radius: 20px;
+  margin-bottom: 10px;
+}
+.prod-name {
+  font-size: 26px; font-weight: 700;
+  color: var(--text); margin-bottom: 8px; line-height: 1.2;
+}
+.prod-price {
+  font-size: 22px; font-weight: 700;
+  color: var(--green); margin-bottom: 14px;
+}
+.prod-cities {
+  background: var(--bg-gray);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.7;
+  display: flex; gap: 8px; align-items: flex-start;
+  margin-bottom: 14px;
+}
+.prod-cities svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; color: var(--green); }
+.prod-avail {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--green);
+  margin-bottom: 10px;
+}
+.avail-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.prod-desc { font-size: 13.5px; color: var(--text-sub); line-height: 1.7; }
+
+/* ── Options Tabs ── */
+.tabs-wrap {
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+}
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 16px;
+  gap: 0;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  padding: 14px 16px;
+  border: none; background: transparent;
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  color: var(--text-muted); cursor: pointer;
+  white-space: nowrap; flex-shrink: 0;
+  border-bottom: 3px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.tab-btn.active { color: var(--text); border-bottom-color: var(--green); font-weight: 700; }
+.tab-btn .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: var(--green); margin-left: 6px; vertical-align: middle; }
+
+/* ── Option Sections ── */
+.options-body { background: var(--bg-gray); }
+.opt-section {
+  background: var(--bg-white);
+  margin-bottom: 8px;
+  padding: 18px 18px 14px;
+}
+.opt-section-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.opt-section-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.opt-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 10px;
+  border-radius: 6px; flex-shrink: 0;
+}
+.badge-required { background: var(--green-light); color: var(--green-dark); }
+.badge-optional  { background: var(--bg-gray); color: var(--text-sub); }
+.opt-subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+
+/* ── Radio Option Row ── */
+.opt-radio-list { display: flex; flex-direction: column; gap: 0; }
+.opt-radio-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  gap: 12px;
+}
+.opt-radio-item:last-child { border-bottom: none; }
+.opt-radio-left { display: flex; flex-direction: column; gap: 2px; }
+.opt-radio-name { font-size: 14.5px; font-weight: 600; color: var(--text); }
+.opt-radio-sub  { font-size: 12px; color: var(--text-sub); }
+.opt-radio-price { font-size: 13px; font-weight: 700; color: var(--green); }
+.opt-radio-price.paid { color: var(--text); }
+.custom-radio {
+  width: 22px; height: 22px; border-radius: 4px;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: border-color .2s, background .2s;
+}
+.opt-radio-item.selected .custom-radio {
+  border-color: var(--green); background: var(--green);
+}
+.opt-radio-item.selected .custom-radio::after {
+  content: '✓'; color: #fff; font-size: 13px; font-weight: 700;
+}
+.opt-radio-item:hover .custom-radio { border-color: var(--green); }
+
+/* ── Image Option Grid ── */
+.opt-img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.opt-img-card {
+  border: 1.5px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+  cursor: pointer; transition: border-color .2s;
+  position: relative;
+}
+.opt-img-card.selected { border-color: var(--green); }
+.opt-img-card.selected::after {
+  content: '✓';
+  position: absolute; top: 6px; left: 6px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--green); color: #fff;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.opt-img-thumb {
+  width: 100%; aspect-ratio: 1;
+  background: #f8f9fa;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.opt-img-thumb img.opt-thumb-img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.opt-img-expand {
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px; border-radius: 6px;
+  background: rgba(255,255,255,.9);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--green);
+}
+.opt-img-logo {
+  position: absolute; top: 6px; left: 6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(255,255,255,.9); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.opt-img-logo img { width: 18px; height: 18px; object-fit: contain; border-radius: 50%; }
+.opt-img-foot { padding: 8px 8px 10px; text-align: center; }
+.opt-img-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; line-height: 1.3; }
+.opt-img-price { font-size: 12px; font-weight: 700; color: var(--green); }
+.opt-img-price.paid { color: var(--text); }
+
+/* 2-col grid */
+.opt-img-grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+/* Horizontal scroll for cutting options */
+.opt-img-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.opt-img-scroll::-webkit-scrollbar { display: none; }
+.opt-img-scroll .opt-img-card { flex: 0 0 31%; min-width: 108px; }
+
+/* Required section highlight */
+.opt-section.missing {
+  outline: 2px solid #e53935;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.opt-section.missing .opt-section-title { color: #e53935; }
+
+/* Toast */
+.prod-toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  background: #e53935; color: #fff; padding: 12px 20px; border-radius: 12px;
+  font-size: 14px; font-weight: 600; z-index: 200; box-shadow: 0 4px 16px rgba(229,57,53,.35);
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+  max-width: 90%; text-align: center;
+}
+.prod-toast.show { opacity: 1; }
+
+/* ── Checkbox ── */
+.opt-check-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; gap: 12px;
+}
+.opt-check-item:last-child { border-bottom: none; }
+.opt-check-name  { font-size: 14.5px; font-weight: 600; color: var(--text); }
+.opt-check-price { font-size: 13px; font-weight: 700; color: var(--green); }
+.custom-check {
+  width: 22px; height: 22px; border-radius: 4px;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .2s;
+}
+.opt-check-item.checked .custom-check {
+  border-color: var(--green); background: var(--green);
+}
+.opt-check-item.checked .custom-check::after {
+  content: '✓'; color: #fff; font-size: 13px; font-weight: 700;
+}
+
+/* ── Note ── */
+.note-area {
+  width: 100%; border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  font-family: inherit; font-size: 14px; color: var(--text);
+  resize: none; outline: none; background: var(--bg-white);
+  min-height: 90px; transition: border-color .2s;
+}
+.note-area:focus { border-color: var(--green); background: var(--bg-white); }
+.note-area::placeholder { color: var(--text-muted); }
+
+/* ── Sticky Bottom ── */
+.sticky-bottom {
+  position: fixed;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: var(--bg-white);
+  border-top: 1px solid var(--border);
+  padding: 12px 18px 20px;
+  display: flex; align-items: center; gap: 12px;
+  z-index: 100;
+  box-shadow: 0 -4px 20px rgba(0,0,0,.08);
+}
+.complete-btn {
+  flex: 1; padding: 15px;
+  background: var(--green-btn); color: #fff;
+  border: none; border-radius: 14px;
+  font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: background .2s;
+  text-align: center; line-height: 1.3;
+}
+.complete-btn:hover { background: var(--green); }
+.complete-btn:active { transform: scale(.98); }
+.complete-btn .btn-price { font-size: 12px; font-weight: 500; opacity: .9; }
+.qty-control {
+  display: flex; align-items: center; gap: 0;
+  flex-shrink: 0;
+  background: var(--bg-gray);
+  border-radius: 10px;
+  padding: 4px 8px;
+}
+.qty-btn {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: none; background: transparent;
+  font-size: 18px; font-weight: 400; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text); transition: color .2s;
+  line-height: 1;
+}
+.qty-btn:hover { color: var(--green); }
+.qty-val { font-size: 16px; font-weight: 700; min-width: 28px; text-align: center; padding: 0 4px; }
+
+/* ── Home indicator ── */
+.home-indicator { margin-bottom: 4px; }
+
+/* ── Desktop ── */
+@media (min-width: 1024px) {
+  .sticky-bottom { max-width: 430px; border-radius: 0; }
+  .app { border-radius: 0; }
+}
+
+@media (min-width: 1024px) {
+  body { align-items: flex-start; }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    box-shadow: 0 0 40px rgba(0,0,0,.12);
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Hero -->
+  <div class="hero" id="hero">
+    <div class="hero-grass-top"></div>
+    <img class="hero-product-img" id="hero-product-img" src="" alt="">
+    <a class="back-hero" href="javascript:history.back()">
+      <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+  </div>
+
+  <!-- Scroll body -->
+  <div class="scroll-body">
+
+    <!-- Product Info -->
+    <div class="prod-info">
+      <div class="prod-cat-tag">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span id="prod-cat">الذبائح</span>
+      </div>
+      <div class="prod-name" id="prod-name">خروف نجدي</div>
+      <div class="prod-price" id="prod-price">1,030.00 AED</div>
+      <div class="prod-cities">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Abu Dhabi · Ajman · Al-Ain · Dubai · Fujairah · Ras Al Khaimah · Sharjah · Umm Al-Quwain · Western Region</span>
+      </div>
+      <div class="prod-avail"><div class="avail-dot"></div> متوفر</div>
+      <div class="prod-desc" id="prod-desc">متوسط الحجم تمتاز بإرتفاع القوائم و الصوف الطويل و اللون الأبيض والأسود</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="weight">الوزن و السعر</button>
+        <button class="tab-btn" data-tab="cutting"><span class="dot"></span>طريقة التقطيع</button>
+        <button class="tab-btn" data-tab="packaging"><span class="dot"></span>نوع التغليف</button>
+        <button class="tab-btn" data-tab="container"><span class="dot"></span>التعبئة</button>
+        <button class="tab-btn" data-tab="includes">تتضمن</button>
+      </div>
+    </div>
+
+    <!-- Options Body -->
+    <div class="options-body" id="options-body">
+
+      <!-- 1. الوزن و السعر -->
+      <div class="opt-section" id="sec-weight">
+        <div class="opt-section-head">
+          <div class="opt-section-title">الوزن و السعر</div>
+          <span class="opt-badge badge-required">مطلوب</span>
+        </div>
+        <div class="opt-subtitle">مطلوب - اختر واحد</div>
+        <div class="opt-radio-list" id="weight-list"></div>
+      </div>
+
+      <!-- 2. طريقة التقطيع -->
+      <div class="opt-section" id="sec-cutting">
+        <div class="opt-section-head">
+          <div class="opt-section-title">طريقة التقطيع</div>
+          <span class="opt-badge badge-required">مطلوب</span>
+        </div>
+        <div class="opt-subtitle">مطلوب - اختر واحد</div>
+        <div class="opt-radio-list" id="cutting-list"></div>
+      </div>
+
+      <!-- 3. نوع التغليف -->
+      <div class="opt-section" id="sec-packaging">
+        <div class="opt-section-head">
+          <div class="opt-section-title">نوع التغليف</div>
+          <span class="opt-badge badge-required">مطلوب</span>
+        </div>
+        <div class="opt-subtitle">مطلوب - اختر واحد</div>
+        <div class="opt-radio-list" id="packaging-list"></div>
+      </div>
+
+      <!-- 4. التعبئة -->
+      <div class="opt-section" id="sec-container">
+        <div class="opt-section-head">
+          <div class="opt-section-title">التعبئة</div>
+          <span class="opt-badge badge-required">مطلوب</span>
+        </div>
+        <div class="opt-subtitle">مطلوب - اختر واحد</div>
+        <div class="opt-radio-list" id="container-list"></div>
+      </div>
+
+      <!-- 5. تتضمن -->
+      <div class="opt-section" id="sec-includes">
+        <div class="opt-section-head">
+          <div class="opt-section-title">تتضمن</div>
+          <span class="opt-badge badge-optional">اختياري</span>
+        </div>
+        <div class="opt-subtitle">اختياري - اختر أي عدد</div>
+        <div class="opt-radio-list" id="includes-list"></div>
+      </div>
+
+      <!-- ملاحظة -->
+      <div class="opt-section">
+        <div class="opt-section-title" style="margin-bottom:14px">ملاحظة <span style="font-size:13px;color:var(--text-muted);font-weight:400">(اختياري)</span></div>
+        <textarea class="note-area" id="note-area" placeholder="أضف ملاحظتك هنا..."></textarea>
+      </div>
+
+    </div>
+  </div><!-- /scroll-body -->
+
+  <!-- Sticky Bottom -->
+  <div class="sticky-bottom">
+    <button class="complete-btn" onclick="addToBasket()">
+      <div>أكمل الاختيارات</div>
+      <div class="btn-price" id="bottom-price">1,030.00 AED</div>
+    </button>
+    <div class="qty-control">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <span class="qty-val" id="qty-val">1</span>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<div class="prod-toast" id="prod-toast"></div>
+
+<script src="data.js"></script>
+<script>
+/* ── Read URL params ── */
+const params   = new URLSearchParams(location.search);
+const pName    = params.get('name')  || 'خروف نجدي';
+const pPrice   = parseFloat(params.get('price') || 1030);
+const pCat     = params.get('cat')   || 'livestock';
+const pBg      = params.get('bg')    || '#93b055';
+const pImg     = params.get('img')   || getProductImg({ name: pName }) || '';
+
+/* ── Cat names ── */
+const catNames = {};
+getCategories().forEach(c => { catNames[c.id] = c.name; });
+document.getElementById('prod-name').textContent  = pName;
+document.getElementById('prod-price').textContent = pPrice.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',') + ' AED';
+document.getElementById('prod-cat').textContent   = catNames[pCat] || pCat;
+const heroImg = document.getElementById('hero-product-img');
+heroImg.src = pImg || 'logo.png';
+heroImg.alt = pName;
+
+/* ── Descriptions per category ── */
+const DESCS = {
+  livestock: 'متوسط الحجم تمتاز بإرتفاع القوائم و الصوف الطويل و اللون الأبيض والأسود',
+  butcher:   'منتج طازج يومياً من أجود أنواع اللحوم المختارة بعناية',
+  poultry:   'دجاج طازج يومياً من مزارع معتمدة، معبّأ بشروط الجودة العالية',
+  fish:      'أسماك طازجة مباشرة من البحر، يومياً بجودة لا مثيل لها',
+  fruits:    'فواكه وخضار طازجة مختارة يومياً من أفضل المصادر',
+  gifts:     'هدية مميزة طازجة من المزرعة إليك مع تغليف احترافي',
+};
+document.getElementById('prod-desc').textContent = DESCS[pCat] || DESCS.livestock;
+
+/* ── State ── */
+let basePrice  = pPrice;
+let selectedWeight   = 0; // price offset
+let selectedCutting  = null;
+let selectedPackaging= null;
+let selectedContainer= null;
+let selectedIncludes = new Set();
+let qty = 1;
+
+/* ── Weight options (for livestock) ── */
+const WEIGHT_OPTS = [
+  { range:'من 8-10 كيلو', age:'العمر 3-4', offset:0 },
+  { range:'من 11-13 كيلو', age:'العمر 4-5', offset:50 },
+  { range:'من 14-16 كيلو', age:'العمر 6-8', offset:100 },
+];
+
+/* ── Cutting options ── */
+const CUTTING_OPTS = [
+  { name:'تقطيع عربي 8 قطع',        img:'products/cutting/arabic_8_pieces.jpg',    price:'مجاني', paid:false },
+  { name:'تقطيع عربي 4 قطع',        img:'products/cutting/arabic_4_pieces.jpg',    price:'مجاني', paid:false },
+  { name:'تقطيع عربي نص طول',       img:'products/cutting/arabic_half_length.jpg', price:'مجاني', paid:false },
+  { name:'تقطيع ثلاجة (قطع متوسطة)', img:'products/cutting/fridge_medium.jpg',      price:'مجاني', paid:false },
+  { name:'غوزي كامل',               img:'products/cutting/ghuzi_whole.jpg',        price:'مجاني', paid:false },
+  { name:'تقطيع صالونه (قطع صغيرة)', img:'products/cutting/salona_small.jpg',       price:'مجاني', paid:false },
+  { name:'تقطيع برياني (قطع كبيرة)', img:'products/cutting/biryani_large.jpg',      price:'مجاني', paid:false },
+  { name:'حضرمي مفاصل',             img:'products/cutting/hadrami_joints.jpg',      price:'مجاني', paid:false },
+  { name:'مفطح',                    img:'products/cutting/muftah.jpg',             price:'مجاني', paid:false },
+];
+
+/* ── Packaging options ── */
+const PACKAGING_OPTS = [
+  { name:'داخل كيس',  img:'products/packaging/bag.jpg',  price:'مجاني', paid:false },
+  { name:'داخل صحن', img:'products/packaging/tray.jpg', price:'مجاني', paid:false },
+];
+
+/* ── Container options ── */
+const CONTAINER_OPTS = [
+  { name:'صندوق فوم', img:'products/packaging/foam_box.jpg', price:'AED 10.00+', paid:true, offset:10 },
+  { name:'كرتون',      img:'products/packaging/carton.jpg',   price:'مجاني', paid:false, offset:0  },
+];
+
+/* ── Includes options ── */
+const INCLUDES_OPTS = [
+  { name:'الرأس',    price:'مجاني' },
+  { name:'المصران', price:'مجاني' },
+  { name:'الكرش',  price:'مجاني' },
+];
+
+/* Show/hide sections based on category */
+function setupSections() {
+  const isLivestock = ['livestock','gifts'].includes(pCat);
+  const isMeat = pCat === 'butcher';
+  const isPoultry = pCat === 'poultry';
+
+  if (!isLivestock && !isMeat) {
+    document.getElementById('sec-weight').style.display    = 'none';
+    document.getElementById('sec-cutting').style.display   = 'none';
+    document.getElementById('sec-packaging').style.display = 'none';
+    document.getElementById('sec-container').style.display = 'none';
+    document.getElementById('sec-includes').style.display  = 'none';
+    // Hide dots in tabs
+    document.querySelectorAll('.tab-btn .dot').forEach(d=>d.style.display='none');
+    return;
+  }
+}
+
+/* ── Render Weight ── */
+function renderWeight() {
+  document.getElementById('weight-list').innerHTML = WEIGHT_OPTS.map((o,i) => `
+    <div class="opt-radio-item ${i===0?'selected':''}" onclick="selectWeight(${i}, ${o.offset})">
+      <div class="opt-radio-left">
+        <div class="opt-radio-name">${o.range}</div>
+        <div class="opt-radio-price">AED ${(basePrice+o.offset).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="opt-radio-sub">${o.age}</div>
+        <div class="custom-radio"></div>
+      </div>
+    </div>`).join('');
+  selectedWeight = 0;
+}
+
+function selectWeight(idx, offset) {
+  selectedWeight = offset;
+  document.querySelectorAll('#weight-list .opt-radio-item').forEach((el,i)=>el.classList.toggle('selected',i===idx));
+  updatePrice();
+}
+
+/* ── Render text option list ── */
+function renderOptList(containerId, opts, stateKey) {
+  document.getElementById(containerId).innerHTML = opts.map((o, i) => `
+    <div class="opt-radio-item" onclick="selectOpt('${containerId}','${stateKey}',${i},${o.offset||0})">
+      <div class="opt-radio-left">
+        <div class="opt-radio-name">${o.name}</div>
+        <div class="opt-radio-price ${o.paid?'paid':''}">${o.price}</div>
+      </div>
+      <div class="custom-radio"></div>
+    </div>`).join('');
+}
+
+function selectOpt(containerId, stateKey, idx, offset) {
+  document.querySelectorAll(`#${containerId} .opt-radio-item`).forEach((el, i) => el.classList.toggle('selected', i === idx));
+  if (stateKey === 'cutting')   { selectedCutting   = idx; document.getElementById('sec-cutting').classList.remove('missing'); }
+  if (stateKey === 'packaging') { selectedPackaging = idx; document.getElementById('sec-packaging').classList.remove('missing'); }
+  if (stateKey === 'container') { selectedContainer = {idx, offset}; document.getElementById('sec-container').classList.remove('missing'); updatePrice(); }
+  updateTabDot(stateKey);
+}
+
+/* ── Render includes ── */
+function renderIncludes() {
+  document.getElementById('includes-list').innerHTML = INCLUDES_OPTS.map((o,i) => `
+    <div class="opt-check-item" onclick="toggleInclude(${i})">
+      <div>
+        <div class="opt-check-name">${o.name}</div>
+        <div class="opt-check-price">${o.price}</div>
+      </div>
+      <div class="custom-check"></div>
+    </div>`).join('');
+}
+
+function toggleInclude(idx) {
+  const item = document.querySelectorAll('#includes-list .opt-check-item')[idx];
+  if (selectedIncludes.has(idx)) { selectedIncludes.delete(idx); item.classList.remove('checked'); }
+  else { selectedIncludes.add(idx); item.classList.add('checked'); }
+}
+
+/* ── Tabs ── */
+function updateTabDot(stateKey) {
+  const tabMap = { cutting:'طريقة التقطيع', packaging:'نوع التغليف', container:'التعبئة' };
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    const secMap = { weight:'sec-weight', cutting:'sec-cutting', packaging:'sec-packaging', container:'sec-container', includes:'sec-includes' };
+    const el = document.getElementById(secMap[tab]);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+});
+
+/* ── Price calc ── */
+function updatePrice() {
+  const containerOffset = selectedContainer?.offset || 0;
+  const total = (basePrice + selectedWeight + containerOffset) * qty;
+  const formatted = total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('bottom-price').textContent = formatted + ' AED';
+}
+
+/* ── Qty ── */
+function changeQty(delta) {
+  qty = Math.max(1, qty + delta);
+  document.getElementById('qty-val').textContent = qty;
+  updatePrice();
+}
+
+/* ── Validation ── */
+function needsOptions() {
+  return ['livestock','gifts','butcher'].includes(pCat);
+}
+
+function showProdToast(msg) {
+  const t = document.getElementById('prod-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function clearMissing() {
+  document.querySelectorAll('.opt-section.missing').forEach(el => el.classList.remove('missing'));
+}
+
+function markMissing(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('missing'); el.scrollIntoView({ behavior:'smooth', block:'center' }); }
+}
+
+function validateSelections() {
+  if (!needsOptions()) return true;
+  clearMissing();
+
+  if (selectedCutting === null) {
+    markMissing('sec-cutting');
+    showProdToast('يرجى اختيار طريقة التقطيع');
+    return false;
+  }
+  if (selectedPackaging === null) {
+    markMissing('sec-packaging');
+    showProdToast('يرجى اختيار نوع التغليف');
+    return false;
+  }
+  if (selectedContainer === null) {
+    markMissing('sec-container');
+    showProdToast('يرجى اختيار التعبئة');
+    return false;
+  }
+  return true;
+}
+
+/* ── Add to basket ── */
+function addToBasket() {
+  if (!validateSelections()) return;
+
+  const cart = JSON.parse(localStorage.getItem('mawashina_cart') || '[]');
+  const containerOffset = selectedContainer?.offset || 0;
+  const total = (basePrice + selectedWeight + containerOffset) * qty;
+  const cuttingName   = needsOptions() ? CUTTING_OPTS[selectedCutting]?.name : '';
+  const packagingName = needsOptions() ? PACKAGING_OPTS[selectedPackaging]?.name : '';
+  const containerName = needsOptions() ? CONTAINER_OPTS[selectedContainer.idx]?.name : '';
+  cart.push({
+    name: pName, price: total, qty, img: pImg || 'logo.png',
+    options: { cutting: cuttingName, packaging: packagingName, container: containerName }
+  });
+  localStorage.setItem('mawashina_cart', JSON.stringify(cart));
+  clearMissing();
+
+  const btn = document.querySelector('.complete-btn');
+  btn.style.background = '#6d8a3c';
+  btn.innerHTML = '<div>✅ تمت الإضافة للسلة!</div>';
+  setTimeout(() => {
+    btn.style.background = '';
+    btn.innerHTML = '<div>أكمل الاختيارات</div><div class="btn-price" id="bottom-price">' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',') + ' AED</div>';
+  }, 1500);
+}
+
+/* ── Init ── */
+setupSections();
+renderWeight();
+renderOptList('cutting-list',   CUTTING_OPTS,   'cutting');
+renderOptList('packaging-list', PACKAGING_OPTS, 'packaging');
+renderOptList('container-list', CONTAINER_OPTS, 'container');
+renderIncludes();
+updatePrice();
+</script>
+</body>
+</html>
